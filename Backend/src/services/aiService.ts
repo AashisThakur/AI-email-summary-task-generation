@@ -1,13 +1,10 @@
-// import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-// const client = new OpenAI({
-//   apiKey: process.env.OPENAI_API_KEY!,
-// });
+const genAI = new GoogleGenerativeAI("AIzaSyC4jshEOOjyfypKdSaLjTg2kXSYpMmhDoA");
 
 export interface Task {
   title: string;
-  description?: string;
-  due_date?: string;
+  priority?: string;
 }
 
 export interface AIResponse {
@@ -15,32 +12,42 @@ export interface AIResponse {
   tasks: Task[];
 }
 
-export const processEmail = async (email: string): Promise<AIResponse> => {
+export const processEmail = async (emailBody: string): Promise<AIResponse> => {
+  const model = genAI.getGenerativeModel({
+    model: "gemini-3-flash-preview",
+  });
+  console.log("Generating AI response for email...");
   const prompt = `
-Extract summary and tasks from this email.
+Extract actionable tasks from the following email.
 
-Return JSON:
+Return ONLY valid JSON (no markdown, no explanation).
+
+Format:
 {
-  "summary": "...",
+  "summary": "short summary",
   "tasks": [
     {
-      "title": "...",
-      "description": "...",
-      "due_date": "..."
+      "title": "task title",
+      "priority": "low | medium | high"
     }
   ]
 }
 
 Email:
-${email}
+${emailBody}
 `;
 
-  const response = await client.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [{ role: "user", content: prompt }],
-  });
+  const result = await model.generateContent(prompt);
+  const response = result.response;
+  const text = response.text();
+  console.log("Raw AI response:", text);
+  // Clean response (Gemini sometimes adds markdown)
+  const cleaned = text.replace(/```json|```/g, "").trim();
 
-  const content = response.choices[0].message.content!;
-
-  return JSON.parse(content);
+  try {
+    return JSON.parse(cleaned);
+  } catch (err) {
+    console.error("AI parsing failed:", cleaned);
+    throw new Error("Invalid AI response format");
+  }
 };

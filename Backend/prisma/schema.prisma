@@ -10,6 +10,7 @@ model Email {
   id        Int      @id @default(autoincrement())
   content   String
   summary   String
+  tasks     Task[]
   createdAt DateTime @default(now())
 }
 
@@ -19,5 +20,25 @@ model Task {
   description String?
   status      String   @default("todo")
   dueDate     String?
+  emailId     Int
+  email       Email    @relation(fields: [emailId], references: [id])
   createdAt   DateTime @default(now())
+
+  tags        Tag[]    @relation("TaskTags")
+  stageId     Int
+  stage       Stage     @relation(fields: [stageId], references: [id])
+}
+
+model Tag {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+
+  tasks Task[] @relation("TaskTags")
+}
+
+model Stage {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+
+  tasks Task[]
 }

@@ -1,9 +1,9 @@
+import "dotenv/config";
+
 import express, { Request, Response } from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import emailRoutes from "./routes/email.js";
-
-dotenv.config();
+import kanbanRoutes from "./routes/kanban.js";
 
 const app = express();
 
@@ -15,6 +15,7 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.use("/email", emailRoutes);
+app.use("/kanban", kanbanRoutes);
 
 app.listen(5000, () => {
   console.log("Server running on port 5000");
