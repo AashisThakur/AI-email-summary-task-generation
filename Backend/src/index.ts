@@ -4,6 +4,7 @@ import express, { Request, Response } from "express";
 import cors from "cors";
 import emailRoutes from "./routes/email.js";
 import kanbanRoutes from "./routes/kanban.js";
+import taskRoutes from "./routes/task.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/email", emailRoutes);
 app.use("/kanban", kanbanRoutes);
+app.use("/tasks", taskRoutes);
 
 app.listen(5000, () => {
   console.log("Server running on port 5000");
