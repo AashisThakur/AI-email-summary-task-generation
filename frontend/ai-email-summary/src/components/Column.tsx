@@ -7,21 +7,19 @@ export default function Column({ stage, onTaskClick }: any) {
   });
 
   return (
-    <div
-      ref={setNodeRef}
-      style={{
-        background: "#f4f4f4",
-        padding: "10px",
-        width: "300px",
-        borderRadius: "10px",
-        minHeight: "300px",
-      }}
-    >
-      <h3>{stage.name}</h3>
+    <div ref={setNodeRef} className="w-80 bg-gray-200 rounded-xl p-4 shadow-sm">
+      <div className="flex justify-between items-center mb-3">
+        <h2 className="font-semibold text-gray-700 capitalize">{stage.name}</h2>
+        <span className="text-xs bg-gray-300 px-2 py-1 rounded">
+          {stage.tasks.length}
+        </span>
+      </div>
 
-      {stage.tasks.map((task: any) => (
-        <TaskCard key={task.id} task={task} onClick={onTaskClick} />
-      ))}
+      <div className="space-y-3">
+        {stage.tasks.map((task: any) => (
+          <TaskCard key={task.id} task={task} onClick={onTaskClick} />
+        ))}
+      </div>
     </div>
   );
 }

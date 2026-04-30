@@ -1,13 +1,17 @@
+import { useState } from "react";
 import Column from "./Column";
 import TaskModal from "./TaskModal";
-import { useState } from "react";
 
 export default function KanbanBoard({ stages }: any) {
   const [selectedTask, setSelectedTask] = useState(null);
 
   return (
-    <div>
-      <div style={{ display: "flex", gap: "20px", padding: "20px" }}>
+    <div className="bg-gray-100 min-h-screen p-6">
+      <h1 className="text-xl font-semibold mb-6 text-gray-800">
+        📋 Task Board
+      </h1>
+
+      <div className="flex gap-6 overflow-x-auto">
         {stages.map((stage: any) => (
           <Column key={stage.id} stage={stage} onTaskClick={setSelectedTask} />
         ))}

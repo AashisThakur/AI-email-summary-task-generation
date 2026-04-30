@@ -1,37 +1,33 @@
 export default function TaskModal({ task, onClose }: any) {
   return (
     <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        background: "rgba(0,0,0,0.5)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
+      className="fixed inset-0 bg-black/40 flex items-center justify-center"
       onClick={onClose}
     >
       <div
-        style={{
-          background: "white",
-          padding: "20px",
-          borderRadius: "10px",
-          width: "500px",
-        }}
+        className="bg-white w-[600px] rounded-xl p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2>{task.title}</h2>
+        <h2 className="text-xl font-semibold mb-4">{task.title}</h2>
 
-        <h4>Summary:</h4>
-        <p>{task.email.summary}</p>
+        <div className="mb-4">
+          <h4 className="text-sm font-semibold text-gray-500">Summary</h4>
+          <p className="text-gray-700">{task.email.summary}</p>
+        </div>
 
-        <h4>Full Email:</h4>
-        <p>{task.email.content}</p>
+        <div>
+          <h4 className="text-sm font-semibold text-gray-500">Full Email</h4>
+          <p className="text-gray-600 text-sm leading-relaxed">
+            {task.email.content}
+          </p>
+        </div>
 
-        <button onClick={onClose}>Close</button>
+        <button
+          onClick={onClose}
+          className="mt-6 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          Close
+        </button>
       </div>
     </div>
   );

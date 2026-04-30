@@ -1,10 +1,27 @@
 import { useEffect, useState } from "react";
-import { DndContext } from "@dnd-kit/core";
+import {
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragOverlay,
+} from "@dnd-kit/core";
+
 import { api } from "./services/api";
 import KanbanBoard from "./components/KanbanBoard";
+import TaskCard from "./components/TaskCard";
 
 export default function App() {
   const [stages, setStages] = useState<any[]>([]);
+  const [activeTask, setActiveTask] = useState<any>(null); // 🔥 NEW
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 6,
+      },
+    }),
+  );
 
   const fetchData = async () => {
     const res = await api.get("/kanban");
@@ -15,64 +32,67 @@ export default function App() {
     fetchData();
   }, []);
 
- const handleDragEnd = async (event: any) => {
-   const { active, over } = event;
-   if (!over) return;
+  // 🔥 detect which task is being dragged
+  const handleDragStart = (event: any) => {
+    const taskId = Number(event.active.id);
 
-   const taskId = Number(active.id);
-   const newStageId = Number(over.id);
+    const found = stages.flatMap((s) => s.tasks).find((t) => t.id === taskId);
 
-   let movedTask: any = null;
+    setActiveTask(found);
+  };
 
-   // 🔥 STEP 1: remove task + capture it
-   const stagesAfterRemoval = stages.map((stage) => {
-     const found = stage.tasks.find((t) => t.id === taskId);
+  const handleDragEnd = async (event: any) => {
+    const { active, over } = event;
+    setActiveTask(null); // 🔥 reset overlay
 
-     if (found) {
-       movedTask = found;
+    if (!over) return;
 
-       return {
-         ...stage,
-         tasks: stage.tasks.filter((t) => t.id !== taskId),
-       };
-     }
+    const taskId = Number(active.id);
+    const newStageId = Number(over.id);
 
-     return stage;
-   });
+    let movedTask: any = null;
 
-   if (!movedTask) {
-     console.error("Task not found");
-     return;
-   }
+    const afterRemoval = stages.map((stage) => {
+      const found = stage.tasks.find((t: any) => t.id === taskId);
+      if (found) {
+        movedTask = found;
+        return {
+          ...stage,
+          tasks: stage.tasks.filter((t: any) => t.id !== taskId),
+        };
+      }
+      return stage;
+    });
 
-   // 🔥 STEP 2: insert into new stage
-   const updatedStages = stagesAfterRemoval.map((stage) => {
-     if (stage.id === newStageId) {
-       return {
-         ...stage,
-         tasks: [{ ...movedTask, stageId: newStageId }, ...stage.tasks],
-       };
-     }
+    const updated = afterRemoval.map((stage) => {
+      if (stage.id === newStageId) {
+        return {
+          ...stage,
+          tasks: [{ ...movedTask, stageId: newStageId }, ...stage.tasks],
+        };
+      }
+      return stage;
+    });
 
-     return stage;
-   });
+    setStages(updated);
 
-   // 🔥 optimistic update
-   setStages(updatedStages);
-
-   try {
-     await api.patch(`/tasks/${taskId}`, {
-       stageId: newStageId,
-     });
-   } catch (err) {
-     console.error("API failed → rollback");
-     fetchData();
-   }
- };
+    await api.patch(`/tasks/${taskId}`, {
+      stageId: newStageId,
+    });
+  };
 
   return (
-    <DndContext onDragEnd={handleDragEnd}>
+    <DndContext
+      sensors={sensors}
+      onDragStart={handleDragStart} // 🔥 NEW
+      onDragEnd={handleDragEnd}
+    >
       <KanbanBoard stages={stages} />
+
+      {/* 🔥 THIS IS WHERE DragOverlay GOES */}
+      <DragOverlay>
+        {activeTask ? <TaskCard task={activeTask} /> : null}
+      </DragOverlay>
     </DndContext>
   );
 }

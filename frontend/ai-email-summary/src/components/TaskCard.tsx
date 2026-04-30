@@ -1,39 +1,49 @@
-import { useDraggable } from "@dnd-kit/core";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 export default function TaskCard({ task, onClick }: any) {
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: String(task.id),
   });
 
   const style = {
-    transform: transform
-      ? `translate(${transform.x}px, ${transform.y}px)`
-      : undefined,
-    background: "white",
-    padding: "10px",
-    marginBottom: "10px",
-    borderRadius: "8px",
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0 : 1, // 🔥 KEY FIX
   };
 
   return (
-    <div ref={setNodeRef} style={style}>
-      {/* 🔥 Drag handle */}
-      <div
-        {...listeners}
-        {...attributes}
-        style={{
-          cursor: "grab",
-          marginBottom: "5px",
-          fontSize: "12px",
-          color: "gray",
-        }}
-      >
-        Drag
-      </div>
+    <div
+      ref={setNodeRef}
+      {...attributes}
+      {...listeners}
+      style={style}
+      onClick={() => onClick(task)}
+      className="
+        bg-white 
+        rounded-lg 
+        p-3 
+        shadow-sm 
+        hover:shadow-md 
+        transition 
+        cursor-pointer
+        border border-gray-200
+      "
+    >
+      <p className="text-sm font-medium text-gray-800">{task.title}</p>
 
-      {/* 🔥 Clickable content */}
-      <div style={{ cursor: "pointer" }} onClick={() => onClick(task)}>
-        {task.title}
+      <div className="flex justify-between mt-2 text-xs text-gray-500">
+        <span>#{task.id}</span>
+        <span className="bg-blue-100 text-blue-600 px-2 py-0.5 rounded">
+          Task
+        </span>
       </div>
     </div>
   );
