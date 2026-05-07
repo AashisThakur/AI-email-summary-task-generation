@@ -39,7 +39,17 @@ export default function TaskCard({ task, onClick }: any) {
     >
       <p className="text-sm font-medium text-gray-800">{task.title}</p>
 
-      <div className="flex justify-between mt-2 text-xs text-gray-500">
+      <div
+        className="
+    bg-slate-800
+    rounded-xl
+    p-4
+    mb-3
+    cursor-grab
+    hover:scale-[1.02]
+    transition
+  "
+      >
         <span>#{task.id}</span>
         <span className="bg-blue-100 text-blue-600 px-2 py-0.5 rounded">
           Task

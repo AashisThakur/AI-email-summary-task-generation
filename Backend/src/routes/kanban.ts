@@ -1,23 +1,21 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
+import { authMiddleware } from "../middleware/auth.js";
 
 const router = Router();
 
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", authMiddleware, async (req: Request, res: Response) => {
   try {
     const stages = await prisma.stage.findMany({
+      where: {
+        userId: req.userId,
+      },
       include: {
         tasks: {
           include: {
-            email: true, // so you can show email content later
-          },
-          orderBy: {
-            createdAt: "desc",
+            email: true,
           },
         },
-      },
-      orderBy: {
-        id: "asc",
       },
     });
 

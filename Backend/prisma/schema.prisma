@@ -5,40 +5,59 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  emails    Email[]
+  tasks     Task[]
+  stages    Stage[]
+  tags      Tag[]
+}
 
 model Email {
   id        Int      @id @default(autoincrement())
   content   String
   summary   String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
   tasks     Task[]
   createdAt DateTime @default(now())
 }
 
 model Task {
-  id          Int      @id @default(autoincrement())
-  title       String
-  description String?
-  status      String   @default("todo")
-  dueDate     String?
-  emailId     Int
-  email       Email    @relation(fields: [emailId], references: [id])
-  createdAt   DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  title     String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  emailId   Int
+  email     Email    @relation(fields: [emailId], references: [id])
+  stageId   Int
+  stage     Stage    @relation(fields: [stageId], references: [id])
+  createdAt DateTime @default(now())
 
-  tags        Tag[]    @relation("TaskTags")
-  stageId     Int
-  stage       Stage     @relation(fields: [stageId], references: [id])
-}
-
-model Tag {
-  id    Int    @id @default(autoincrement())
-  name  String @unique
-
-  tasks Task[] @relation("TaskTags")
+  tags      Tag[]    @relation("TaskTags")
 }
 
 model Stage {
-  id    Int    @id @default(autoincrement())
-  name  String @unique
+  id      Int    @id @default(autoincrement())
+  name    String
+  userId  Int
+  user    User   @relation(fields: [userId], references: [id])
+  tasks   Task[]
 
-  tasks Task[]
+  @@unique([name, userId]) // 🔥 IMPORTANT
+}
+
+model Tag {
+  id      Int    @id @default(autoincrement())
+  name    String
+  userId  Int
+  user    User   @relation(fields: [userId], references: [id])
+
+  tasks   Task[] @relation("TaskTags")
+
+  @@unique([name, userId]) // 🔥 IMPORTANT
 }

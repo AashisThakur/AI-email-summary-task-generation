@@ -7,7 +7,18 @@ export default function Column({ stage, onTaskClick }: any) {
   });
 
   return (
-    <div ref={setNodeRef} className="w-80 bg-gray-200 rounded-xl p-4 shadow-sm">
+    <div
+      ref={setNodeRef}
+      className="
+    w-80
+    shrink-0
+    rounded-2xl
+    bg-slate-900
+    border border-slate-800
+    p-4
+    min-h-[600px]
+  "
+    >
       <div className="flex justify-between items-center mb-3">
         <h2 className="font-semibold text-gray-700 capitalize">{stage.name}</h2>
         <span className="text-xs bg-gray-300 px-2 py-1 rounded">
