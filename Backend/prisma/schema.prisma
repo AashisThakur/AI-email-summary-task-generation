@@ -28,17 +28,23 @@ model Email {
 }
 
 model Task {
-  id        Int      @id @default(autoincrement())
-  title     String
-  userId    Int
-  user      User     @relation(fields: [userId], references: [id])
-  emailId   Int
-  email     Email    @relation(fields: [emailId], references: [id])
-  stageId   Int
-  stage     Stage    @relation(fields: [stageId], references: [id])
-  createdAt DateTime @default(now())
+  id          Int       @id @default(autoincrement())
 
-  tags      Tag[]    @relation("TaskTags")
+  title       String
+  description String?
+
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id])
+
+  emailId     Int?
+  email       Email?    @relation(fields: [emailId], references: [id])
+
+  stageId     Int
+  stage       Stage     @relation(fields: [stageId], references: [id])
+
+  createdAt   DateTime  @default(now())
+
+  tags        Tag[]     @relation("TaskTags")
 }
 
 model Stage {

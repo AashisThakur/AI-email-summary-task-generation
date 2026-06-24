@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const genAI = new GoogleGenerativeAI("AIzaSyC4jshEOOjyfypKdSaLjTg2kXSYpMmhDoA");
+const genAI = new GoogleGenerativeAI("");
 
 export interface Task {
   title: string;

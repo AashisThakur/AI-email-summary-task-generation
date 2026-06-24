@@ -1,33 +1,82 @@
-export default function TaskModal({ task, onClose }: any) {
+import { useState } from "react";
+import { api } from "../services/api";
+
+export default function TaskModal({
+  task,
+  stages,
+  onClose,
+  onRefresh,
+}: any) {
+  const [title, setTitle] = useState(task?.title || "");
+  const [description, setDescription] = useState(
+    task?.description || ""
+  );
+
+  const save = async () => {
+    await api.patch(`/tasks/${task.id}`, {
+      title,
+      description,
+    });
+
+    onRefresh();
+    onClose();
+  };
+
+  const remove = async () => {
+    await api.delete(`/tasks/${task.id}`);
+
+    onRefresh();
+    onClose();
+  };
+
   return (
-    <div
-      className="fixed inset-0 bg-black/40 flex items-center justify-center"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white w-[600px] rounded-xl p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="text-xl font-semibold mb-4">{task.title}</h2>
+    <div className="fixed inset-0 bg-black/30 flex items-center justify-center">
+      <div className="bg-white rounded-2xl w-[600px] p-6 shadow-xl">
+        <h2 className="text-xl font-semibold mb-4">
+          Task Details
+        </h2>
 
-        <div className="mb-4">
-          <h4 className="text-sm font-semibold text-gray-500">Summary</h4>
-          <p className="text-gray-700">{task.email.summary}</p>
+        <input
+          value={title}
+          onChange={(e) =>
+            setTitle(e.target.value)
+          }
+          className="w-full border p-3 rounded-lg mb-4"
+        />
+
+        <textarea
+          value={description}
+          onChange={(e) =>
+            setDescription(e.target.value)
+          }
+          rows={6}
+          className="w-full border p-3 rounded-lg"
+        />
+
+        <div className="flex justify-between mt-6">
+          <button
+            onClick={remove}
+            className="bg-red-500 text-white px-4 py-2 rounded-lg"
+          >
+            Delete
+          </button>
+
+          <div className="flex gap-3">
+            <button
+              onClick={onClose}
+              className="border px-4 py-2 rounded-lg"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={save}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg"
+            >
+              Save
+            </button>
+          </div>
         </div>
-
-        <div>
-          <h4 className="text-sm font-semibold text-gray-500">Full Email</h4>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            {task.email.content}
-          </p>
-        </div>
-
-        <button
-          onClick={onClose}
-          className="mt-6 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-        >
-          Close
-        </button>
       </div>
     </div>
   );
